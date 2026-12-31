@@ -1,12 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Cookies can be partitioned for embedded pages: `c.cookie('chat', id, { sameSite: 'none', partitioned: true })`.
+
 ## 0.2.0
 
 Events on Kafka, less work per request, and helpers for what most APIs need: reply statuses, redirects, cookies, file uploads and login by token. It has everything from the betas below. Most apps on 0.1 need no change. Read "Upgrade" if you wrote a broker, read events from other programs, use `bodyLimit` or file forms, or have a middleware that returns `cookies` or `cookie`.
 
 ### Added
 
-- Cookies can be partitioned for embedded pages: `c.cookie('chat', id, { sameSite: 'none', partitioned: true })`.
 - When a process that reads from Kafka starts or stops, only the partitions that move stand still, for about a second. The one that had them first finishes what is running, for 15 seconds at most. After a crash, the others take over after about 30 seconds. Some events can still run twice. We killed processes while 10,000 events were on their way, 5 times in a row, and no event was lost.
 - [docs/EVENTS.md](https://github.com/raven-clown/wayux/blob/main/docs/EVENTS.md) compares the brokers, shows how to set up Kafka, and how to write your own broker.
 
