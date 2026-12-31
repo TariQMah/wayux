@@ -11,6 +11,8 @@ export interface CookieOptions {
   readonly secure?: boolean
   /** When other sites may cause it to be sent. Default: `lax`. */
   readonly sameSite?: 'strict' | 'lax' | 'none'
+  /** Keeps it in its own partition in an embedded page. Needs `secure`. Default: false. */
+  readonly partitioned?: boolean
 }
 
 type Filled = {
@@ -29,10 +31,10 @@ const SAME_SITE = { strict: 'Strict', lax: 'Lax', none: 'None' }
 export function toSetCookie(
   name: string,
   value: string | null,
-  { maxAge, path = '/', domain, httpOnly = true, secure = true, sameSite = 'lax' }: CookieOptions,
+  { maxAge, path = '/', domain, httpOnly = true, secure = true, sameSite = 'lax', partitioned = false }: CookieOptions,
 ): string {
   if (!NAME.test(name)) throw new TypeError(`"${name}" is not a valid cookie name`)
-  const problem = findProblem(name, { maxAge, path, domain, httpOnly, secure, sameSite })
+  const problem = findProblem(name, { maxAge, path, domain, httpOnly, secure, sameSite, partitioned })
   if (problem) throw new TypeError(`Cookie "${name}": ${problem}`)
   const text = encodeURIComponent(value ?? '')
   if (name.length + text.length > MAX_SIZE) {
@@ -46,6 +48,7 @@ export function toSetCookie(
     `Path=${path}`,
     httpOnly && 'HttpOnly',
     secure && 'Secure',
+    partitioned && 'Partitioned',
     `SameSite=${SAME_SITE[sameSite]}`,
   ]
     .filter(Boolean)
@@ -54,7 +57,7 @@ export function toSetCookie(
 
 /** Browsers drop these cookies without a word, so say it here. */
 function findProblem(name: string, options: Filled): string | undefined {
-  const { maxAge, path, domain, secure, sameSite } = options
+  const { maxAge, path, domain, secure, sameSite, partitioned } = options
   if (maxAge !== undefined && !Number.isSafeInteger(maxAge)) {
     return '"maxAge" must be a whole number of seconds'
   }
